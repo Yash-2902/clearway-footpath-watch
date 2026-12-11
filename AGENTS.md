@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Reports live in the in-memory store `src/lib/reports-store.tsx` (seeded from `src/lib/reports.ts`); all pages read and write through `useReports()`. Why: one place to swap for a real backend later.
+- Leaflet is loaded only by dynamic `import("leaflet")` inside `src/components/map-view.tsx`; never import it statically elsewhere. Why: it touches `window` and would break server rendering.
+- Report dates are stored as `YYYY-MM-DD` strings and shown with `formatDate`. Why: avoids server/browser timezone mismatches.
+- Status and category labels, and the stats rule (pending = submitted + under review), come from `src/lib/reports.ts`. Why: single source of truth.
