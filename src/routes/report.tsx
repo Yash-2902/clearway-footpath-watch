@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Camera, CircleCheck, LoaderCircle, LocateFixed, MapPin, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -45,10 +45,9 @@ const NO_REPORTS: Report[] = [];
 function ReportPage() {
   const search = Route.useSearch();
   const { addReport } = useReports();
+  const searchedCategory = isCategory(search.category) ? search.category : null;
 
-  const [category, setCategory] = useState<Category | null>(
-    isCategory(search.category) ? search.category : null,
-  );
+  const [category, setCategory] = useState<Category | null>(searchedCategory);
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState("");
   const [reporter, setReporter] = useState("");
@@ -57,6 +56,10 @@ function ReportPage() {
   const [locating, setLocating] = useState(false);
   const [errors, setErrors] = useState<{ category?: string; location?: string }>({});
   const [submitted, setSubmitted] = useState<Report | null>(null);
+
+  useEffect(() => {
+    setCategory(searchedCategory);
+  }, [searchedCategory]);
 
   function useGps() {
     if (!("geolocation" in navigator)) {

@@ -125,35 +125,41 @@ function MapPage() {
             </p>
           ) : (
             <ul className="space-y-2.5">
-              {visible.map((report) => (
-                <li key={report.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(report.id)}
-                    aria-label={`Show ${report.id} on the map`}
-                    className={cn(
-                      "grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border bg-card p-3.5 text-left transition-colors hover:border-primary",
-                      selectedId === report.id
-                        ? "border-primary ring-2 ring-primary/25"
-                        : "border-border",
-                    )}
-                  >
-                    <ReportThumb report={report} />
-                    <div className="min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-primary">{report.id}</span>
-                        <StatusBadge status={report.status} />
+              {visible.map((report) => {
+                const hasPin = report.lat !== null && report.lng !== null;
+                return (
+                  <li key={report.id}>
+                    <button
+                      type="button"
+                      disabled={!hasPin}
+                      onClick={() => setSelectedId(report.id)}
+                      aria-label={
+                        hasPin ? `Show ${report.id} on the map` : `${report.id} has no map pin`
+                      }
+                      className={cn(
+                        "grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border bg-card p-3.5 text-left transition-colors hover:border-primary disabled:cursor-not-allowed disabled:hover:border-border",
+                        selectedId === report.id
+                          ? "border-primary ring-2 ring-primary/25"
+                          : "border-border",
+                      )}
+                    >
+                      <ReportThumb report={report} />
+                      <div className="min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-primary">{report.id}</span>
+                          <StatusBadge status={report.status} />
+                        </div>
+                        <p className="mt-1 truncate text-sm font-semibold">
+                          {CATEGORY_LABEL[report.category]}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {report.lat === null ? `${report.address} · no map pin` : report.address}
+                        </p>
                       </div>
-                      <p className="mt-1 truncate text-sm font-semibold">
-                        {CATEGORY_LABEL[report.category]}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {report.lat === null ? `${report.address} · no map pin` : report.address}
-                      </p>
-                    </div>
-                  </button>
-                </li>
-              ))}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
